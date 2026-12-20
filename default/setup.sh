@@ -166,7 +166,7 @@ install_ripgrep() {
     | jq -r 'select(.yanked == false) | .vers' \
     | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)"
   [ -n "${ver}" ] || { warn "ripgrep install failed (could not resolve latest version)"; return; }
-  if /usr/local/bin/rg --version 2>/dev/null | head -n 1 | grep -q "^ripgrep ${ver}\b"; then
+  if /usr/local/bin/rg --version 2>/dev/null | head -n 1 | grep "^ripgrep ${ver}\b" >/dev/null; then
     log "ripgrep ${ver} already present"; return
   fi
   log "ripgrep ${ver}"
@@ -365,7 +365,7 @@ install_zizmor() {
 # temp dir and only swap /usr/local/go in once the download verifies, so a
 # failed/blocked download leaves the existing toolchain intact.
 install_go() {
-  if command -v go >/dev/null 2>&1 && go version 2>/dev/null | grep -q "go${GO_VERSION} "; then
+  if command -v go >/dev/null 2>&1 && go version 2>/dev/null | grep "go${GO_VERSION} " >/dev/null; then
     log "Go ${GO_VERSION} already present"; return
   fi
   log "Go ${GO_VERSION} toolchain"
@@ -780,7 +780,7 @@ for path in /usr/local/bin/rg /usr/local/bin/shellcheck \
             "${HOME}/.local/bin/corepack"; do
   [ -x "${path}" ] || missing+=("${path}")
 done
-rustup default 2>/dev/null | grep -q '^nightly-' || missing+=("rust-nightly")
+rustup default 2>/dev/null | grep '^nightly-' >/dev/null || missing+=("rust-nightly")
 # The links above can exist yet be shadowed by the image's /opt/node22/bin.
 [ "$(bash -lc 'command -v node' 2>/dev/null)" = "${HOME}/.local/bin/node" ] \
   || missing+=("local-bin-first-on-PATH")
