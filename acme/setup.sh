@@ -82,7 +82,7 @@ install_apt() {
 # temp dir and only swap /usr/local/go in once the download verifies, so a
 # failed/blocked download leaves the existing toolchain intact.
 install_go() {
-  if command -v go >/dev/null 2>&1 && go version 2>/dev/null | grep -q "go${GO_VERSION} "; then
+  if command -v go >/dev/null 2>&1 && go version 2>/dev/null | grep "go${GO_VERSION} " >/dev/null; then
     log "Go ${GO_VERSION} already present"; return
   fi
   log "Go ${GO_VERSION} toolchain"
@@ -303,7 +303,7 @@ install_kubectl() {
     v1.*) ;;
     *) warn "kubectl install failed (could not resolve stable version)"; return ;;
   esac
-  if kubectl version --client 2>/dev/null | grep -q "Client Version: ${ver}$"; then
+  if kubectl version --client 2>/dev/null | grep "Client Version: ${ver}$" >/dev/null; then
     log "kubectl ${ver} already present"; return
   fi
   log "kubectl ${ver}"
@@ -327,7 +327,7 @@ install_helm() {
     v[0-9]*) ;;
     *) warn "helm install failed (could not resolve latest version)"; return ;;
   esac
-  if helm version --short 2>/dev/null | grep -q "^${ver}+"; then
+  if helm version --short 2>/dev/null | grep "^${ver}+" >/dev/null; then
     log "helm ${ver} already present"; return
   fi
   log "helm ${ver}"
@@ -354,7 +354,7 @@ install_terraform() {
     [0-9]*.[0-9]*.[0-9]*) ;;
     *) warn "terraform install failed (could not resolve latest version)"; return ;;
   esac
-  if terraform version 2>/dev/null | head -n 1 | grep -q "^Terraform v${ver}$"; then
+  if terraform version 2>/dev/null | head -n 1 | grep "^Terraform v${ver}$" >/dev/null; then
     log "terraform ${ver} already present"; return
   fi
   log "terraform ${ver}"
@@ -412,7 +412,7 @@ for tool in aws kubectl helm terraform argocd go golangci-lint goimports \
             staticcheck gopls shellcheck actionlint hadolint trivy gh unzip; do
   command -v "${tool}" >/dev/null 2>&1 || missing+=("${tool}")
 done
-go version 2>/dev/null | grep -q "go${GO_VERSION} " || missing+=("go${GO_VERSION}")
+go version 2>/dev/null | grep "go${GO_VERSION} " >/dev/null || missing+=("go${GO_VERSION}")
 [ -x /usr/local/bin/shellcheck ] || missing+=("/usr/local/bin/shellcheck")
 if [ "${#missing[@]}" -gt 0 ]; then
   warn "missing after setup: ${missing[*]}"
